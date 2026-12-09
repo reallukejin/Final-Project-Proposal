@@ -47,8 +47,10 @@ by_nbhd = (train.groupby("Neighborhood")["SalePrice"]
            .reset_index())
 by_nbhd["Sales"] = np.where(by_nbhd["n"] < 15, "Fewer than 15 sales", "15 or more sales")
 
+order = by_nbhd.sort_values("median", ascending=False)["Neighborhood"].tolist()
 base = alt.Chart(by_nbhd).encode(
-    y=alt.Y("Neighborhood:N", sort="-x", title=None),
+    y=alt.Y("Neighborhood:N", sort=order, title=None,
+            axis=alt.Axis(labelOverlap=False, labelLimit=200)),
 )
 bars = base.mark_bar().encode(
     x=alt.X("median:Q", title="Median sale price ($)", axis=alt.Axis(format="$,.0f")),
@@ -63,7 +65,7 @@ bars = base.mark_bar().encode(
              alt.Tooltip("n:Q", title="Sales")],
 )
 spread = base.mark_rule(color="#555555").encode(x="q25:Q", x2="q75:Q")
-st.altair_chart((bars + spread).properties(height=620), width="stretch")
+st.altair_chart((bars + spread).properties(height=28 * len(by_nbhd)), width="stretch")
 st.caption("Bars show the median; the thin line shows the middle 50% of prices (25th to 75th percentile).")
 
 st.subheader("How accurate are the models?")
