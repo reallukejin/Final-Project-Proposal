@@ -1,23 +1,23 @@
 # What should this Ames house sell for?
 
-A price estimate **with an honest range** for houses in Ames, Iowa, built for a buyer, seller or agent who wants to know whether a listing is priced fairly.
+A price estimate with an honest range for houses in Ames, Iowa, built for a buyer, seller or agent who wants to know whether a listing is priced fairly.
 
-- **Live dashboard:** ADD-STREAMLIT-URL
-- **3-minute video:** ADD-YOUTUBE-URL
-- **Author:** Luke Jin, ECON 3916 (Northeastern University), Fall 2026
+**Live dashboard:** [final-project-proposal.streamlit.app](https://final-project-proposal-wyvulrcxucrvpzx6zuyobz.streamlit.app)
+**3-minute video:** [Watch on YouTube](https://youtu.be/DVGAvyCgcXE)
+**Author:** Luke Jin, ECON 3916 (Northeastern University), Fall 2026
 
 ## The question
 
 Can I predict what a house in Ames sells for based on its features, and is the prediction good enough that a buyer or seller could actually use it?
 
-This is a **prediction** question, not a causal one. The model learns which features go along with higher prices; it does not say that adding a bathroom *causes* the price to rise by some amount.
+This is a prediction question, not a causal one. The model learns which features go along with higher prices; it does not say that adding a bathroom causes the price to rise by some amount.
 
 ## The answer
 
-| | Result on 292 held-out sales |
+| Result on 292 held-out sales | |
 |---|---|
 | Model | Ridge regression on log(sale price), alpha = 30 |
-| RMSE | **$22,146** (95% bootstrap interval $18,720 to $25,679) |
+| RMSE | $22,146 (95% bootstrap interval $18,720 to $25,679) |
 | Typical (median) miss | 6.4% of the sale price |
 | R² (log scale) | 0.91 (95% interval 0.88 to 0.94) |
 | 90% price range | about −15% / +17% around the estimate |
@@ -33,7 +33,7 @@ The [Ames Housing dataset](https://jse.amstat.org/v19n3/decock.pdf) (De Cock, 20
 
 ## Reproduce the headline number
 
-```bash
+```
 git clone https://github.com/reallukejin/Final-Project-Proposal.git
 cd Final-Project-Proposal
 pip install -r requirements.txt jupyter
@@ -44,7 +44,7 @@ The test RMSE of $22,146 appears in section 5 of `notebooks/02_modeling.ipynb` a
 
 Run the dashboard locally:
 
-```bash
+```
 streamlit run app.py
 ```
 
@@ -65,7 +65,7 @@ streamlit run app.py
 ## How it works
 
 1. **Split first.** 80% of sales for training, 20% held out and used once, at the end.
-2. **Clean.** Most missing values mean "the house doesn't have this" (no pool, no garage) and are filled with "None" or 0. Truly missing values (`LotFrontage`, one `Electrical`) are filled inside the pipeline from training data only. Two huge, cheap, unfinished-house sales are dropped from training.
+2. **Clean.** Most missing values mean "the house doesn't have this" (no pool, no garage) and are filled with "None" or 0. Truly missing values (LotFrontage, one Electrical) are filled inside the pipeline from training data only. Two huge, cheap, unfinished-house sales are dropped from training.
 3. **Model.** Ridge regression on log price with scaled numeric features and one-hot encoded categories, compared with a random forest. Settings chosen by 5-fold cross-validation.
 4. **Evaluate.** Test-set metrics with 95% intervals from 2,000 bootstrap resamples.
 5. **Range.** Split-conformal prediction intervals: the size of error that 90% of cross-validated predictions stayed under, applied on the log scale so the range is a percentage of the price.
@@ -76,8 +76,13 @@ The dashboard trains this same model at startup from `data/train.csv`, so it alw
 
 - **Prices have changed since 2010.** Dollar figures need adjusting before use today, and the relationships themselves may have shifted (for example, if some neighborhoods have changed).
 - **Unusual houses or sales.** Very large or expensive houses, neighborhoods with only a few sales, and non-standard sales get less reliable estimates; the dashboard warns about the first two.
-- **What to monitor:** the share of new normal sales that land inside the 90% range. If it drops well below 90%, the model needs re-training on recent sales.
+
+**What to monitor:** the share of new normal sales that land inside the 90% range. If it drops well below 90%, the model needs re-training on recent sales.
+
+## Q&A
+
+Questions and answers are in the [Issues tab](https://github.com/reallukejin/Final-Project-Proposal/issues).
 
 ## Deploying the dashboard
 
-On [Streamlit Community Cloud](https://share.streamlit.io): New app → this repository → branch `main` → main file `app.py` → under Advanced settings choose **Python 3.12** → Deploy.
+On [Streamlit Community Cloud](https://share.streamlit.io/): New app → this repository → branch `main` → main file `app.py` → under Advanced settings choose Python 3.12 → Deploy.
